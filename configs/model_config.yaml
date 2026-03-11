@@ -1,0 +1,117 @@
+# Atlas Alpha Configuration
+
+# Embedding Models
+embeddings:
+  primary_model: "BAAI/bge-large-en-v1.5"
+  fallback_model: "sentence-transformers/all-MiniLM-L6-v2"
+  financial_model: "ProsusAI/finbert"
+  embedding_dimension: 1024
+  batch_size: 32
+  max_seq_length: 512
+  device: "cuda"  # or "cpu"
+
+# Vector Database
+vector_db:
+  backend: "faiss"  # faiss | chroma | pinecone
+  faiss:
+    index_type: "IVFFlat"
+    nlist: 100
+    nprobe: 10
+    index_path: "./data/faiss_index"
+  chroma:
+    collection_name: "atlas_alpha"
+    persist_directory: "./data/chroma_db"
+  pinecone:
+    api_key: "${PINECONE_API_KEY}"
+    environment: "us-east-1"
+    index_name: "atlas-alpha"
+
+# LLM Configuration
+llm:
+  provider: "local"  # local | openai | anthropic
+  local:
+    model_path: "./models/llama-3-8b-instruct.Q5_K_M.gguf"
+    n_ctx: 8192
+    n_gpu_layers: 35
+    temperature: 0.1
+    max_tokens: 2048
+    top_p: 0.9
+  openai:
+    model: "gpt-4o"
+    api_key: "${OPENAI_API_KEY}"
+    temperature: 0.1
+    max_tokens: 2048
+  anthropic:
+    model: "claude-3-5-sonnet-20241022"
+    api_key: "${ANTHROPIC_API_KEY}"
+    temperature: 0.1
+    max_tokens: 2048
+
+# Retrieval Configuration
+retrieval:
+  hybrid_search:
+    vector_weight: 0.7   # alpha
+    bm25_weight: 0.3     # beta
+    top_k: 20
+  reranker:
+    model: "BAAI/bge-reranker-large"
+    top_n: 10
+  time_weighting:
+    recent_weight: 1.5
+    older_weight: 0.7
+    recency_threshold_days: 90
+  multi_hop:
+    max_hops: 3
+    min_relevance_score: 0.5
+
+# Chunking Configuration
+chunking:
+  strategy: "semantic"  # semantic | fixed | recursive
+  min_chunk_size: 300
+  max_chunk_size: 800
+  chunk_overlap: 50
+  earnings_call_sections:
+    - "ceo_remarks"
+    - "cfo_overview"
+    - "analyst_qa"
+    - "guidance"
+
+# Data Sources
+data_sources:
+  sec_api:
+    base_url: "https://efts.sec.gov/LATEST"
+    user_agent: "Atlas Alpha Research research@example.com"
+    rate_limit: 10  # requests per second
+  news:
+    rss_feeds:
+      - "https://feeds.reuters.com/reuters/businessNews"
+      - "https://feeds.bbci.co.uk/news/business/rss.xml"
+    refresh_interval: 300  # seconds
+  macro:
+    fred_api_key: "${FRED_API_KEY}"
+    indicators:
+      - "GDP"
+      - "CPIAUCSL"
+      - "UNRATE"
+      - "FEDFUNDS"
+      - "T10Y2Y"
+
+# Sentiment Analysis
+sentiment:
+  model: "ProsusAI/finbert"
+  threshold_positive: 0.6
+  threshold_negative: 0.4
+
+# API Server
+server:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+# Logging
+logging:
+  level: "INFO"
+  file: "./logs/atlas_alpha.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
